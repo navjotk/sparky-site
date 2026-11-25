@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "buy.html"
+        ],
+        "createdAt": "2026-11-25T15:47:21.487Z",
+        "reason": "user confirmed: owner reviewed dark vs light side by side on 2026-09-25 and picked the warm-paper light world; DESIGN.md records the token and names cream-palette a known false positive"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "buy.html"
+        ],
+        "createdAt": "2026-11-25T15:47:21.671Z",
+        "reason": "false positive: .offer has padding clamp(24px,3vw,34px) in styles.css:146, well above the 8-16px the rule asks for; dist mirror identical"
+      }
+    ]
+  }
+}
