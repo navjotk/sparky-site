@@ -92,6 +92,52 @@ async function renderBuy(request, env, ctx) {
   return html.transform(new Response(page.body, { status: page.status, headers }));
 }
 
+// Marketing email links its unsubscribe at sparky-box.com rather than at the
+// dashboard, because a link whose domain matches the sending domain is both
+// easier to trust and better regarded by spam filters -- and deliverability is
+// the whole point of sending from our own domain. Only the cloud can record an
+// opt-out, so this hands the request straight over.
+//
+// Method, query and body are passed through untouched: the GET renders the
+// confirmation page and the POST is what actually opts someone out, including
+// the one-click POST that Gmail and Outlook send from their own unsubscribe
+// control. Dropping either would leave a dead link in every message.
+async function proxyUnsubscribe(request, env) {
+  const url = new URL(request.url);
+  const target = new URL('/unsubscribe' + url.search, env.CLOUD_URL || 'https://dashboard.sparky-box.com');
+
+  // Only the headers the endpoint needs. Forwarding the visitor's whole header
+  // set would send site cookies to a different origin for no reason.
+  const headers = new Headers();
+  const contentType = request.headers.get('content-type');
+  if (contentType) headers.set('content-type', contentType);
+  const accept = request.headers.get('accept');
+  if (accept) headers.set('accept', accept);
+
+  let res;
+  try {
+    res = await fetch(target, {
+      method: request.method,
+      headers,
+      body: request.method === 'GET' ? undefined : await request.arrayBuffer(),
+      redirect: 'manual',
+    });
+  } catch (e) {
+    // An unsubscribe that fails silently is the one failure that costs a
+    // sending domain its reputation, so say what to do instead.
+    return new Response(
+      'We could not process that just now. Please email hello@sparky-box.com and we will take you off the list by hand.',
+      { status: 502, headers: { 'content-type': 'text/plain; charset=utf-8' } },
+    );
+  }
+
+  const out = new Response(res.body, res);
+  // Never cached: the page differs per token and the POST changes state.
+  out.headers.set('cache-control', 'no-store');
+  out.headers.set('x-robots-tag', 'noindex');
+  return out;
+}
+
 // /homelab was the positioning test's variant URL. It won, so its copy is now
 // the homepage; the old URL is kept alive because the ads, the emails and
 // anything anyone bookmarked still point at it.
@@ -107,6 +153,9 @@ export default {
     }
     if (url.pathname === '/buy') {
       return renderBuy(request, env, ctx);
+    }
+    if (url.pathname === '/unsubscribe') {
+      return proxyUnsubscribe(request, env);
     }
     return env.ASSETS.fetch(request);
   },
