@@ -17,6 +17,11 @@ wholesale.
   or memory, which leaves the configuration free to change between batches
   without anything having been mis-sold. Keep it that way.
 
+**Added by the owner 2026-12-13:** "Questions? Just reply to this email." The
+email asks a stranger for £200 and said nothing about a reply reaching anyone,
+though `reply_to` has always been hello@sparky-box.com. One line, not a section:
+the email has one button and a block after it would compete with it.
+
 **Deliberately in it:** the line about adding a hard drive. The email leads with
 a film and TV library and the box ships without storage for one, so without that
 sentence a buyer could reasonably feel the first item on the list is not
@@ -76,6 +81,8 @@ tell you what it needs and set it up when you plug it in.
 
 Not ready? Do nothing. You'll stay on the list.
 
+Questions? Just reply to this email.
+
 Joint Effort
 ```
 
@@ -90,3 +97,11 @@ Joint Effort
 - Sending to a list is not the same as the single operator notifications Resend
   currently does. A list send needs an unsubscribe link to comply with PECR, even
   though these people opted in.
+
+**All three are DONE as of 2026-12-13.** The email is no longer sent by hand: it
+is rendered from `sparky-cloud/templates/email/waitlist_offer.{html,txt}`, which
+are kept word for word from the block above, and sent by
+`POST /admin/waitlist/offer-email`. The UTM, the verified sender and a
+per-recipient unsubscribe link are built in. Change the copy here first, then
+both templates, or they drift. Verified by a send to the owner that landed in
+Gmail's Primary tab.
