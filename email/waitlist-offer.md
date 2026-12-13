@@ -17,6 +17,10 @@ wholesale.
   or memory, which leaves the configuration free to change between batches
   without anything having been mis-sold. Keep it that way.
 
+**Sign-off, owner 2026-12-13:** both, as "Nav" over "Joint Effort". A company
+name alone read as a no-reply footer in a mail asking 46 strangers to trust a box
+in their house.
+
 **Added by the owner 2026-12-13:** "Questions? Just reply to this email." The
 email asks a stranger for £200 and said nothing about a reply reaching anyone,
 though `reply_to` has always been hello@sparky-box.com. One line, not a section:
@@ -83,6 +87,7 @@ Not ready? Do nothing. You'll stay on the list.
 
 Questions? Just reply to this email.
 
+Nav
 Joint Effort
 ```
 
