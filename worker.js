@@ -92,6 +92,33 @@ async function renderBuy(request, env, ctx) {
   return html.transform(new Response(page.body, { status: page.status, headers }));
 }
 
+// How many people the email actually brought here. Opens are not it: open
+// tracking needs a pixel per recipient, misses every plain-text reader, and is
+// pre-fetched by mail clients that have not shown the message to anybody. An
+// arrival is a real act by a real person.
+//
+// Counted here rather than in the page so it works with JavaScript off, and
+// fire-and-forget so the page never waits on it: a page that failed because a
+// counter was down would be a bad trade for a statistic. What leaves here is the
+// campaign name we wrote into our own link, and nothing about who clicked it --
+// no address, no token, no cookie -- which is what /privacy promises.
+function countArrival(url, env, ctx) {
+  const campaign = url.searchParams.get('utm_campaign');
+  if (!campaign || !ctx || typeof ctx.waitUntil !== 'function') return;
+  const base = env.CLOUD_URL || 'https://dashboard.sparky-box.com';
+  ctx.waitUntil(
+    fetch(base + '/campaign-visit', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        campaign,
+        source: url.searchParams.get('utm_source'),
+        medium: url.searchParams.get('utm_medium'),
+      }),
+    }).catch(() => {}),
+  );
+}
+
 // Marketing email links its unsubscribe at sparky-box.com rather than at the
 // dashboard, because a link whose domain matches the sending domain is both
 // easier to trust and better regarded by spam filters -- and deliverability is
@@ -152,6 +179,7 @@ export default {
       return Response.redirect(new URL('/' + url.search, url).toString(), 301);
     }
     if (url.pathname === '/buy') {
+      countArrival(url, env, ctx);
       return renderBuy(request, env, ctx);
     }
     if (url.pathname === '/unsubscribe') {
